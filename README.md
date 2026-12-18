@@ -14,6 +14,20 @@ changes nothing. You can rebuild a server or add another one from the same confi
 and when your idea outgrows one machine you can add nodes or move to a cloud provider
 without starting over.
 
+## Development
+
+Lint runs in two places: locally as a pre-commit hook, and in CI on every pull request.
+
+```bash
+uv sync
+uv run ansible-galaxy collection install -r requirements.yml
+uv tool install pre-commit
+pre-commit install
+```
+
+After that, `ansible-lint` runs on each commit that touches a YAML file. CI is the gate
+that cannot be skipped.
+
 ## License
 
 MIT
