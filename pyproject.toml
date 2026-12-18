@@ -1,0 +1,9 @@
+[project]
+name = "ansible-vps-baseline"
+version = "0.1.0"
+description = "Ansible VPS baseline"
+authors = [
+    { name = "Alexis Jimenez", email = "alexis.m.jimenez.o@gmail.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
