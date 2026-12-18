@@ -72,6 +72,11 @@ dependencies = [
     { name = "netaddr" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "ansible-lint" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "ansible-core", specifier = ">=2.22.1" },
@@ -79,6 +84,9 @@ requires-dist = [
     { name = "cryptography", specifier = "<51" },
     { name = "netaddr", specifier = ">=1.3" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "ansible-lint", specifier = ">=26.11.1" }]
 
 [[package]]
 name = "attrs"
