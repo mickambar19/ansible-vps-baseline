@@ -1,0 +1,10 @@
+# Ansible collections installed locally
+.ansible/
+
+.venv
+.DS_Store
+
+inventory/hosts.yml
+default-ansible.cfg
+
+.vscode
