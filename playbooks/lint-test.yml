@@ -1,0 +1,11 @@
+---
+- hosts: all
+  become: true
+  vars:
+    pkg_name: nginx
+  tasks:
+    - name: Install nginx via apt
+      ansible.builtin.command: apt-get install -y {{pkg_name}}
+    - ansible.builtin.apt:
+        name: curl
+        state: present
