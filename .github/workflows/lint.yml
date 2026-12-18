@@ -1,0 +1,31 @@
+name: Lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      - uses: actions/cache@v6
+        id: collections
+        with:
+          path: .ansible/collections
+          key: collections-${{ hashFiles('requirements.yml') }}
+
+      - if: steps.collections.outputs.cache-hit != 'true'
+        run: uv run ansible-galaxy collection install -r requirements.yml
+
+      - run: uv run ansible-lint
