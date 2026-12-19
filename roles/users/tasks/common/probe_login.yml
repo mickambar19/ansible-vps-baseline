@@ -1,0 +1,56 @@
+---
+- name: Point the connection at the probe login
+  ansible.builtin.set_fact:
+    ansible_user: "{{ users_probe_user }}"
+    ansible_port: "{{ users_probe_port }}"
+    ansible_ssh_private_key_file: "{{ users_probe_key }}"
+
+- name: Drop the previous connection
+  ansible.builtin.meta: reset_connection
+
+- name: Try one login
+  ansible.builtin.ping:
+  become: false
+  check_mode: false
+  ignore_unreachable: true
+  failed_when: false
+  register: users_probe_ping
+
+- name: Record the login attempt
+  ansible.builtin.set_fact:
+    users_login_attempts: >-
+      {{ users_login_attempts | default([]) + [{
+           'user': users_probe_user,
+           'port': users_probe_port | int,
+           'ok': users_probe_ok,
+           'msg': users_probe_msg,
+           'host_key_issue': users_probe_host_key_issue,
+           'fix_cmd': users_probe_fix_cmd,
+           'summary': users_probe_user ~ '@port ' ~ users_probe_port ~ ': '
+                      ~ ('ok' if users_probe_ok else users_probe_reason)
+         }] }}
+  vars:
+    users_probe_ok: "{{ not (users_probe_ping.unreachable | default(false)) and (users_probe_ping.ping | default('')) == 'pong' }}"
+    users_probe_msg: "{{ users_probe_ping.msg | default('') | trim }}"
+    users_probe_host: "{{ ansible_host | default(inventory_hostname, true) }}"
+    # ssh prints a multi-line warning banner for a changed host key. A host
+    # that is not in known_hosts yet only fails non-interactively with
+    # "Host key verification failed." (the "authenticity of host" prompt cannot
+    # be answered). The changed case ends with that same line, so test it first.
+    users_probe_host_key_issue: >-
+      {{ 'changed' if users_probe_msg is search('REMOTE HOST IDENTIFICATION HAS CHANGED')
+         else 'unknown' if users_probe_msg is search('Host key verification failed')
+         else '' }}
+    users_probe_reason: >-
+      {{ 'host key changed' if users_probe_host_key_issue == 'changed'
+         else 'host key not in known_hosts' if users_probe_host_key_issue == 'unknown'
+         else (users_probe_msg.splitlines() | first | default('failed', true) | trim('.')) }}
+    # known_hosts stores non-default ports as [host]:port.
+    users_probe_known_hosts_name: >-
+      {{ users_probe_host if users_probe_port | int == 22
+         else "'[" ~ users_probe_host ~ "]:" ~ users_probe_port ~ "'" }}
+    users_probe_fix_cmd: >-
+      {{ ('ssh-keygen -R ' ~ users_probe_known_hosts_name) if users_probe_host_key_issue == 'changed'
+         else ('ssh -p ' ~ users_probe_port ~ ' ' ~ users_probe_user ~ '@' ~ users_probe_host)
+              if users_probe_host_key_issue == 'unknown'
+         else '' }}

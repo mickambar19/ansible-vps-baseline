@@ -1,0 +1,31 @@
+---
+argument_specs:
+  main:
+    short_description: Root-to-admin handover
+    description:
+      - Logs in as root with the provider key, creates the admin user with only the admin key and passwordless sudo, then proves the admin login and sudo on
+        port 22
+      - Skips any host where the admin login already works
+    options:
+      admin_user:
+        type: str
+        required: true
+        description: Sudo user created by the handover
+      admin_ssh_public_key:
+        type: str
+        required: true
+        description: The admin user's ssh-ed25519 public key; installed as its only key
+      admin_ssh_private_key_path:
+        type: str
+        required: true
+        description: Controller path to the private half of the admin key
+      root_private_key_path:
+        type: str
+        required: true
+        description: >-
+          Controller path to the private half of the key the provider installs for root.
+          Used only for the root login on port 22 and must be a different key pair from the admin key
+      custom_ssh_port:
+        type: int
+        required: true
+        description: Custom sshd port, probed to detect hosts hardening status

@@ -1,0 +1,6 @@
+---
+root_private_key_path: ~/.ssh/root-key
+admin_user: custom_user_name
+admin_ssh_public_key: ~/.ssh/admin-key.pub
+admin_ssh_private_key_path: ~/.ssh/admin-key
+custom_ssh_port: 53333
