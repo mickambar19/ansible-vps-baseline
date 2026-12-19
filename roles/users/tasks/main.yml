@@ -1,8 +1,11 @@
 ---
+- name: Validate the role inputs
+  ansible.builtin.import_tasks: validate.yml
+
 - name: Choose login for this host
   ansible.builtin.import_tasks: connect.yml
 
-- name: Validate admin key
+- name: Check the admin keys against the provider key
   ansible.builtin.import_tasks: preflight.yml
 
 - name: Admin account

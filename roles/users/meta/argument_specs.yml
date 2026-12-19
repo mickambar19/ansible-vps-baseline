@@ -15,6 +15,12 @@ argument_specs:
         type: str
         required: true
         description: The admin user's ssh-ed25519 public key; installed as its only key
+      admin_ssh_extra_public_keys:
+        type: list
+        elements: str
+        required: false
+        default: []
+        description: Optional extra ssh-ed25519 public keys (team or backup) installed next to admin_ssh_public_key
       admin_ssh_private_key_path:
         type: str
         required: true

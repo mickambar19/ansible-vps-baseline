@@ -19,10 +19,10 @@
     key: "{{ admin_user }}"
     fail_key: false
 
-- name: Install the admin key as the only authorized key
+- name: Install the admin keys as the only authorized keys
   ansible.posix.authorized_key:
     user: "{{ admin_user }}"
-    key: "{{ admin_ssh_public_key }}"
+    key: "{{ users_admin_keys | join('\n') }}"
     exclusive: true
   when: ansible_facts['getent_passwd'][admin_user] | default(none) is not none
 

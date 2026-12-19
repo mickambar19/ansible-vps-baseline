@@ -41,6 +41,12 @@ admin_ssh_public_key_path: ~/.ssh/admin-key.pub
 # Leave this line as is and change admin_ssh_public_key_path instead.
 admin_ssh_public_key: "{{ lookup('ansible.builtin.file', admin_ssh_public_key_path) }}"
 
+# OPTIONAL. More admin public keys (team or backup)
+# They must differ from the provider's root key. Leave [] for a single admin key.
+#   admin_ssh_extra_public_keys:
+#     - "ssh-ed25519 AAAA... teammate@laptop"
+admin_ssh_extra_public_keys: []
+
 # Path to the PRIVATE key that pairs with admin_ssh_public_key_path. Used by Ansible to
 # log in as the admin user afterwards. No .pub extension.
 admin_ssh_private_key_path: ~/.ssh/admin-key
@@ -48,4 +54,4 @@ admin_ssh_private_key_path: ~/.ssh/admin-key
 # TCP port for SSH on a hardened host, instead of 22. Pick a free port between
 # 1024 and 65535 (not 22). The role probes this port to tell whether a host is
 # already handed over, so keep the value the same on later runs.
-custom_ssh_port: 65553
+custom_ssh_port: 22022
