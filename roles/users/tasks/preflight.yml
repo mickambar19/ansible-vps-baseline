@@ -1,0 +1,24 @@
+---
+- name: Check the admin key type
+  ansible.builtin.assert:
+    that: admin_ssh_public_key is match('ssh-ed25519 \S+')
+    fail_msg: "users: admin_ssh_public_key must be an ssh-ed25519 key"
+    quiet: true
+
+- name: Look for root authorized keys
+  ansible.builtin.stat:
+    path: /root/.ssh/authorized_keys
+  register: users_root_keys_file
+
+- name: Read root authorized keys
+  ansible.builtin.slurp:
+    src: /root/.ssh/authorized_keys
+  register: users_root_keys
+  when: users_root_keys_file.stat.exists
+
+- name: Check the admin key is not the provider key
+  ansible.builtin.assert:
+    that: admin_ssh_public_key.split()[1] not in (users_root_keys.content | b64decode)
+    fail_msg: "users: admin key must differ from the provider key"
+    quiet: true
+  when: users_root_keys_file.stat.exists
