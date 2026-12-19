@@ -3,7 +3,7 @@
 # from root to a sudo admin user. The SSH port is part of the same baseline.
 #
 # SETUP
-#   cp inventory/group_vars/all/vars.example.yml inventory/group_vars/all/vars.yml
+#   cp inventory/group_vars/all/vars.yml.example inventory/group_vars/all/vars.yml
 #   Edit vars.yml (it is gitignored). Never commit real values or private keys.
 #
 # RULES

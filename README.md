@@ -20,7 +20,7 @@ without starting over.
 
    ```bash
    cp inventory/hosts.yml.example inventory/hosts.yml
-   cp inventory/group_vars/all/vars.example.yml inventory/group_vars/all/vars.yml
+   cp inventory/group_vars/all/vars.yml.example inventory/group_vars/all/vars.yml
    ```
 
 2. **Trust the server's host key before the first run.** Ansible cannot answer SSH's
