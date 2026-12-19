@@ -18,3 +18,20 @@
     database: passwd
     key: "{{ admin_user }}"
     fail_key: false
+
+- name: Install the admin key as the only authorized key
+  ansible.posix.authorized_key:
+    user: "{{ admin_user }}"
+    key: "{{ admin_ssh_public_key }}"
+    exclusive: true
+  when: ansible_facts['getent_passwd'][admin_user] | default(none) is not none
+
+- name: Give the admin user passwordless sudo
+  ansible.builtin.template:
+    src: sudoers.j2
+    dest: "/etc/sudoers.d/90-{{ admin_user }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  when: ansible_facts['getent_passwd'][admin_user] | default(none) is not none
