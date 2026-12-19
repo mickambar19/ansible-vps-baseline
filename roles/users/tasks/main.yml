@@ -4,3 +4,6 @@
 
 - name: Validate admin key
   ansible.builtin.import_tasks: preflight.yml
+
+- name: Admin account
+  ansible.builtin.import_tasks: account.yml
