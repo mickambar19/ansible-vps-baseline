@@ -7,13 +7,15 @@
 #   Edit vars.yml (it is gitignored). Never commit real values or private keys.
 #
 # RULES
-#   - All five variables are required; the role fails early if one is missing.
+#   - All five variables you set are required; the role fails early if one is missing.
+#     admin_ssh_public_key is derived from admin_ssh_public_key_path (see below), so
+#     do not set it by hand.
 #   - Paths are on the machine that runs Ansible (the controller), not on the server.
 #     A leading ~ is expanded to your home directory.
 #   - Two different key pairs are needed: one for root (given by your provider) and a
 #     new one for the admin user. Do not reuse the root key as the admin key.
 #   - Every *_private_key_path is a private key (no extension). Only
-#     admin_ssh_public_key ends in .pub. Pointing a private-key variable at a .pub
+#     admin_ssh_public_key_path ends in .pub. Pointing a private-key variable at a .pub
 #     file makes SSH logins fail.
 #
 # TO GENERATE THE ADMIN KEY (once, on the controller)
@@ -29,11 +31,17 @@ root_private_key_path: ~/.ssh/root-key
 # by this user. Use a normal lowercase Linux username, not "root".
 admin_user: custom_user_name
 
-# Path to the PUBLIC key (.pub, ssh-ed25519 recommended) installed as the admin
-# user's only authorized key. Must pair with admin_ssh_private_key_path below.
-admin_ssh_public_key: ~/.ssh/admin-key.pub
+# Path to the PUBLIC key file (.pub, ssh-ed25519 recommended) on the controller.
+# Its contents are installed as the admin user's only authorized key. Must pair
+# with admin_ssh_private_key_path below.
+admin_ssh_public_key_path: ~/.ssh/admin-key.pub
 
-# Path to the PRIVATE key that pairs with admin_ssh_public_key. Used by Ansible to
+# The public key CONTENTS (one line: "ssh-ed25519 AAAA... comment"), read from the
+# file above with the file lookup.
+# Leave this line as is and change admin_ssh_public_key_path instead.
+admin_ssh_public_key: "{{ lookup('ansible.builtin.file', admin_ssh_public_key_path) }}"
+
+# Path to the PRIVATE key that pairs with admin_ssh_public_key_path. Used by Ansible to
 # log in as the admin user afterwards. No .pub extension.
 admin_ssh_private_key_path: ~/.ssh/admin-key
 

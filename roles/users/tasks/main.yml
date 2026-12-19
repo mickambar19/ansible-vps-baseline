@@ -1,3 +1,6 @@
 ---
 - name: Choose login for this host
   ansible.builtin.import_tasks: connect.yml
+
+- name: Validate admin key
+  ansible.builtin.import_tasks: preflight.yml
