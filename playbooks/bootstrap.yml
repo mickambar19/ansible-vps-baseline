@@ -1,0 +1,7 @@
+---
+- name: Hand over from root to the admin user
+  hosts: all
+  gather_facts: false
+  become: false
+  roles:
+    - users

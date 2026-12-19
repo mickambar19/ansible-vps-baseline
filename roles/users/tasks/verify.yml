@@ -1,0 +1,34 @@
+---
+- name: Note that the admin login is not verified in check mode
+  ansible.builtin.debug:
+    msg: "users: check mode, skipping the admin login verification"
+  when: ansible_check_mode
+
+- name: Log in as the admin user on port 22
+  ansible.builtin.include_tasks: common/probe_login.yml
+  when: not ansible_check_mode
+  vars:
+    users_probe_user: "{{ admin_user }}"
+    users_probe_port: 22
+    users_probe_key: "{{ admin_ssh_private_key_path }}"
+
+- name: Fail when the admin login does not work
+  ansible.builtin.fail:
+    msg: "users: admin login failed on port 22 ({{ users_login_attempts[-1].msg | default('no message', true) }})"
+  when:
+    - not ansible_check_mode
+    - not users_login_attempts[-1].ok | bool
+
+- name: Try sudo without a password
+  ansible.builtin.ping:
+  become: true
+  failed_when: false
+  register: users_sudo_check
+  when: not ansible_check_mode
+
+- name: Fail when sudo does not work
+  ansible.builtin.fail:
+    msg: "users: admin sudo failed ({{ users_sudo_check.msg | default('no message', true) }})"
+  when:
+    - not ansible_check_mode
+    - users_sudo_check.ping | default('') != 'pong'
