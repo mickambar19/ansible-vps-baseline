@@ -46,9 +46,18 @@ The same step applies whenever you connect to the host on a new port or as a new
 such as the admin user on the custom SSH port. When it is needed, the playbook's failure
 message prints the exact `ssh` command to run.
 
-If the server was reinstalled, SSH reports `REMOTE HOST IDENTIFICATION HAS CHANGED`. Check
-the new fingerprint with your provider, then remove the stale entry using the
-`ssh-keygen -R` command from the failure message.
+## Cleanup (development and testing only)
+
+To undo the handover and bootstrap the same host again, run the `cleanup` tag. It connects
+as root on port 22 with `root_private_key_path`, then deletes the admin sudoers file and the
+admin user with its home directory (including its authorized key). It never runs without
+the tag
+
+```bash
+uv run ansible-playbook playbooks/bootstrap.yml --tags cleanup
+```
+
+Do not use it on a server you care about: once the admin user is gone, only root can log in
 
 ## Development
 
