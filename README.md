@@ -36,7 +36,13 @@ without starting over.
    Compare the fingerprint with the one in your provider's panel (usually under the server's
    details or console), answer `yes` only if they match, then exit.
 
-3. Run the handover:
+3. Install the pinned Ansible collections:
+
+   ```bash
+   uv run ansible-galaxy collection install -r requirements.yml
+   ```
+
+4. Run the handover:
 
    ```bash
    uv run ansible-playbook playbooks/bootstrap.yml
