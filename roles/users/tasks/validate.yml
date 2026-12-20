@@ -17,7 +17,7 @@
   ansible.builtin.assert:
     that:
       - item.splitlines() | length == 1
-      - item is match('^ssh-ed25519 [A-Za-z0-9+/]{68}( |$)')
+      - item is match('^ssh-ed25519[ \t]+[A-Za-z0-9+/]{68}([ \t]|$)')
       - users_key_blob[0:19].encode('latin-1').hex() == '0000000b7373682d6564323535313900000020'
     fail_msg: "users: admin keys must be valid single-line ssh-ed25519 public keys (check admin_ssh_public_key and admin_ssh_extra_public_keys)"
     quiet: true
