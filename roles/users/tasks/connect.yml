@@ -1,0 +1,85 @@
+---
+- name: Start with no recorded login attempts
+  ansible.builtin.set_fact:
+    users_login_attempts: []
+
+- name: Probe the custom ssh port
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host | default(inventory_hostname, true) }}"
+    port: "{{ custom_ssh_port }}"
+    timeout: 5
+  delegate_to: localhost
+  become: false
+  register: users_port_custom
+  check_mode: false
+  failed_when: false
+
+- name: Probe port 22
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host | default(inventory_hostname, true) }}"
+    port: 22
+    timeout: 5
+  delegate_to: localhost
+  become: false
+  register: users_port_default
+  check_mode: false
+  failed_when: false
+
+- name: Try login with admin in custom ssh port
+  ansible.builtin.include_tasks: common/probe_login.yml
+  when: users_port_custom.state | default('') == 'started'
+  vars:
+    users_probe_user: "{{ admin_user }}"
+    users_probe_port: "{{ custom_ssh_port }}"
+    users_probe_key: "{{ admin_ssh_private_key_path }}"
+
+- name: Try login with admin in default port
+  ansible.builtin.include_tasks: common/probe_login.yml
+  when:
+    - users_port_default.state | default('') == 'started'
+    - users_login_attempts | selectattr('ok') | list | length == 0
+  vars:
+    users_probe_user: "{{ admin_user }}"
+    users_probe_port: 22
+    users_probe_key: "{{ admin_ssh_private_key_path }}"
+
+- name: Log the host already handed over
+  ansible.builtin.debug:
+    msg: "users: {{ inventory_hostname }} already handed over, skipping"
+  when: users_login_attempts | selectattr('ok') | list | length > 0
+
+- name: Skip handed over host
+  ansible.builtin.meta: end_host
+  when: users_login_attempts | selectattr('ok') | list | length > 0
+
+- name: Try root login with private key in place
+  ansible.builtin.include_tasks: common/probe_login.yml
+  when: users_port_default.state | default('') == 'started'
+  vars:
+    users_probe_user: root
+    users_probe_port: 22
+    users_probe_key: "{{ root_private_key_path }}"
+
+- name: Fail on login failure
+  ansible.builtin.fail:
+    msg: >-
+      users: no working login on {{ inventory_hostname }}.
+      {{ ('Tried ' ~ (users_login_attempts | map(attribute='summary') | join('; ')) ~ '.')
+         if users_login_attempts | length > 0
+         else ('No SSH port answered (tried ' ~ custom_ssh_port ~ ' and 22).') }}
+      {{ users_hint_changed if users_cmds_changed | length > 0 else '' }}
+      {{ users_hint_unknown if users_cmds_unknown | length > 0 else '' }}
+  when: users_login_attempts | selectattr('ok') | list | length == 0
+  vars:
+    users_cmds_changed: >-
+      {{ users_login_attempts | selectattr('host_key_issue', 'eq', 'changed')
+         | map(attribute='fix_cmd') | unique | list }}
+    users_cmds_unknown: >-
+      {{ users_login_attempts | selectattr('host_key_issue', 'eq', 'unknown')
+         | map(attribute='fix_cmd') | unique | list }}
+    users_hint_changed: >-
+      Host key mismatch with known_hosts (e.g. after a reinstall). Verify the new
+      fingerprint with your provider, then clear the old entry: {{ users_cmds_changed | join('; ') }}
+    users_hint_unknown: >-
+      Host not in known_hosts yet (first connection). Connect once and accept the
+      fingerprint after checking it against your provider's: {{ users_cmds_unknown | join('; ') }}

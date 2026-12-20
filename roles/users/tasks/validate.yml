@@ -1,0 +1,47 @@
+---
+- name: Check the admin user name
+  ansible.builtin.assert:
+    that:
+      - admin_user != 'root'
+      - admin_user is match('^[a-z_][a-z0-9_-]{0,31}$')
+    fail_msg: "users: admin_user must be a lowercase Linux username (letters, digits, _ and -) and not root"
+    quiet: true
+
+- name: Check the custom ssh port
+  ansible.builtin.assert:
+    that: custom_ssh_port | int in range(1024, 65536)
+    fail_msg: "users: custom_ssh_port must be between 1024 and 65535, not 22"
+    quiet: true
+
+- name: Check every admin key is a well-formed single-line ssh-ed25519 public key
+  ansible.builtin.assert:
+    that:
+      - item.splitlines() | length == 1
+      - item is match('^ssh-ed25519[ \t]+[A-Za-z0-9+/]{68}([ \t]|$)')
+      - users_key_blob[0:19].encode('latin-1').hex() == '0000000b7373682d6564323535313900000020'
+    fail_msg: "users: admin keys must be valid single-line ssh-ed25519 public keys (check admin_ssh_public_key and admin_ssh_extra_public_keys)"
+    quiet: true
+  vars:
+    users_key_blob: "{{ item.split()[1] | b64decode(encoding='latin-1') }}"
+  loop: "{{ users_admin_keys }}"
+  loop_control:
+    label: "{{ item.split()[2] | default('admin key') }}"
+
+- name: Check the admin and provider private keys are different files
+  ansible.builtin.assert:
+    that: admin_ssh_private_key_path | expanduser != root_private_key_path | expanduser
+    fail_msg: "users: admin_ssh_private_key_path and root_private_key_path must be different key pairs"
+    quiet: true
+
+- name: Look for the admin private key on the controller
+  ansible.builtin.stat:
+    path: "{{ admin_ssh_private_key_path }}"
+  delegate_to: localhost
+  become: false
+  register: users_admin_private_key
+
+- name: Check the admin private key exists
+  ansible.builtin.assert:
+    that: users_admin_private_key.stat.exists
+    fail_msg: "users: admin_ssh_private_key_path {{ admin_ssh_private_key_path }} does not exist on the controller"
+    quiet: true

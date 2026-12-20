@@ -1,0 +1,27 @@
+---
+- name: Validate the role inputs
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Choose login for this host
+  ansible.builtin.import_tasks: connect.yml
+
+- name: Check the admin keys against the provider key
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Admin account
+  ansible.builtin.import_tasks: account.yml
+
+- name: Verify admin access
+  ansible.builtin.import_tasks: verify.yml
+
+- name: Report that the bootstrap completed
+  ansible.builtin.debug:
+    msg:
+      - "users bootstrap completed on {{ inventory_hostname }}"
+      - "Admin user '{{ admin_user }}' is set up with passwordless sudo and its login and sudo were verified"
+      - "Log in with: ssh -i {{ admin_ssh_private_key_path }} {{ admin_user }}@{{ ansible_host | default(inventory_hostname, true) }}"
+  when: not ansible_check_mode
+
+- name: Remove the admin handover (development only, run with --tags cleanup)
+  ansible.builtin.import_tasks: cleanup.yml
+  tags: [cleanup, never]

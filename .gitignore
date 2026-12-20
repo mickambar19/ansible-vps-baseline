@@ -5,6 +5,8 @@
 .DS_Store
 
 inventory/hosts.yml
+inventory/group_vars/all/vars.yml
+
 default-ansible.cfg
 
 .vscode

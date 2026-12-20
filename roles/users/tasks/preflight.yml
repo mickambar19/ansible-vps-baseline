@@ -1,0 +1,21 @@
+---
+- name: Look for root authorized keys
+  ansible.builtin.stat:
+    path: /root/.ssh/authorized_keys
+  register: users_root_keys_file
+
+- name: Read root authorized keys
+  ansible.builtin.slurp:
+    src: /root/.ssh/authorized_keys
+  register: users_root_keys
+  when: users_root_keys_file.stat.exists
+
+- name: Check no admin key is the provider key
+  ansible.builtin.assert:
+    that: item.split()[1] not in (users_root_keys.content | b64decode)
+    fail_msg: "users: admin keys must differ from the provider key"
+    quiet: true
+  loop: "{{ users_admin_keys }}"
+  loop_control:
+    label: "{{ item.split()[2] | default('admin key') }}"
+  when: users_root_keys_file.stat.exists

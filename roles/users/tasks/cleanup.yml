@@ -1,0 +1,28 @@
+---
+# Development and testing only. Undoes the admin handover so the host can be bootstrapped again
+- name: Refuse to remove root
+  ansible.builtin.assert:
+    that: admin_user not in ['root', '']
+    fail_msg: "users: cleanup refuses to remove '{{ admin_user }}'"
+    quiet: true
+
+- name: Switch the connection to root on port 22
+  ansible.builtin.set_fact:
+    ansible_user: root
+    ansible_port: 22
+    ansible_ssh_private_key_file: "{{ root_private_key_path }}"
+
+- name: Drop the previous connection
+  ansible.builtin.meta: reset_connection
+
+- name: Remove the admin sudoers file
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/90-{{ admin_user }}"
+    state: absent
+
+- name: Remove the admin user and its home
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    state: absent
+    remove: true
+    force: true
